@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Whippy Sequence Uploader</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <span class="navbar-brand">Whippy Sequence Uploader</span>
+        <div class="ms-auto text-white-50 small" id="tzClockWrap" style="display:none;">
+          <span class="me-2">Timezone clock:</span>
+          <span class="badge bg-secondary" id="tzClockLabel"></span>
+          <span class="ms-2" id="tzClockValue"></span>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div class="row">
+        <div class="col-lg-3 mb-3">
+          <div class="card">
+            <div class="card-header">Steps</div>
+            <div class="list-group list-group-flush">
+              <div class="list-group-item" id="stepNav1"><strong>1</strong> CSV, key, timezone</div>
+              <div class="list-group-item" id="stepNav2"><strong>2</strong> Select sequence</div>
+              <div class="list-group-item" id="stepNav3"><strong>3</strong> Map name + phone</div>
+              <div class="list-group-item" id="stepNav4"><strong>4</strong> Channel + schedule</div>
+              <div class="list-group-item" id="stepNav5"><strong>5</strong> Upload</div>
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <div class="card-header">Status</div>
+            <div class="card-body small">
+              <div><strong>Rows:</strong> <span id="statRows">0</span></div>
+              <div><strong>Valid:</strong> <span id="statValid">0</span></div>
+              <div><strong>Invalid:</strong> <span id="statInvalid">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-9">
+          <section id="step1" class="card mb-3">
+            <div class="card-header">Step 1: Upload CSV, add API key, select timezone</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">CSV file (max 4000 rows)</label>
+                <input type="file" class="form-control" id="csvFile" accept=".csv,text/csv" />
+                <div class="form-text">We will preview the first 20 rows.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Whippy API key</label>
+                <input type="password" class="form-control" id="apiKey" placeholder="X-WHIPPY-KEY value" />
+                <div class="form-text">Key is kept only in memory. Refresh clears it.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Timezone</label>
+                <select class="form-select" id="timezoneSelect">
+                  <option value="">Select timezone</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary" id="step1Submit" disabled>Continue</button>
+            </div>
+          </section>
+
+          <section id="step2" class="card mb-3" style="display:none;">
+            <div class="card-header">Step 2: Select sequence</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">Sequence</label>
+                <select class="form-select" id="sequenceSelect" disabled>
+                  <option value="">Loading...</option>
+                </select>
+                <div class="form-text" id="sequenceHint"></div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary" id="backTo1">Back</button>
+                <button class="btn btn-primary" id="step2Next" disabled>Continue</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="step3" class="card mb-3" style="display:none;">
+            <div class="card-header d-flex align-items-center justify-content-between">
+              <span>Step 3: Preview and mapping</span>
+              <span class="badge bg-secondary" id="step3PhaseBadge">Name</span>
+            </div>
+
+            <div class="card-body">
+              <div id="nameMapControls" class="mb-3">
+                <h6 class="mb-2">Map name</h6>
+
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-6">
+                    <label class="form-label">Name format</label>
+                    <select class="form-select" id="nameMode">
+                      <option value="full">Full name</option>
+                      <option value="first_last">First + last name</option>
+                      <option value="last_first">Last name, first name</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-check mt-4">
+                      <input class="form-check-input" type="checkbox" id="noName" />
+                      <label class="form-check-label" for="noName">No name</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-2 small">
+                  <strong>Selected column(s):</strong> <span id="nameSelectedReadout">None</span>
+                </div>
+
+                <button class="btn btn-primary mt-3" id="nameMapNext" disabled>Continue to phone mapping</button>
+              </div>
+
+              <div id="phoneMapControls" class="mb-3" style="display:none;">
+                <h6 class="mb-2">Map phone number</h6>
+
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-6">
+                    <label class="form-label">Phone format</label>
+                    <select class="form-select" id="phoneMode">
+                      <option value="full10">Full 10 digit number</option>
+                      <option value="area_plus_7">Area code (3) + prefix and line (7)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="mt-2 small">
+                  <strong>Selected column(s):</strong> <span id="phoneSelectedReadout">None</span>
+                </div>
+
+                <button class="btn btn-primary mt-3" id="phoneMapNext" disabled>Continue to final preview</button>
+              </div>
+
+              <div id="finalPreviewControls" class="mb-3" style="display:none;">
+                <h6 class="mb-2">Final preview (first 20)</h6>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-outline-secondary" id="backToPhone">Back</button>
+                  <button class="btn btn-primary" id="step3Next" disabled>Continue</button>
+                </div>
+              </div>
+
+              <div id="liveNamePreviewWrap" class="mt-3" style="display:none;">
+                <div class="card">
+                  <div class="card-header">Name transform preview (first 10)</div>
+                  <div class="card-body p-0">
+                    <div class="excel-wrap" style="max-height: 220px;">
+                      <table class="table table-sm excel-table mb-0" id="liveNamePreviewTable">
+                        <thead>
+                          <tr>
+                            <th>Row</th>
+                            <th>Raw</th>
+                            <th>Transformed name</th>
+                          </tr>
+                        </thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="livePhonePreviewWrap" class="mt-3" style="display:none;">
+                <div class="card">
+                  <div class="card-header">Phone transform preview (first 10)</div>
+                  <div class="card-body p-0">
+                    <div class="excel-wrap" style="max-height: 220px;">
+                      <table class="table table-sm excel-table mb-0" id="livePhonePreviewTable">
+                        <thead>
+                          <tr>
+                            <th>Row</th>
+                            <th>Raw</th>
+                            <th>Formatted</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="excel-wrap mt-3">
+                <table class="table table-sm excel-table mb-0" id="csvPreviewTable">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="mt-3" id="computedPreviewWrap" style="display:none;">
+                <div class="card">
+                  <div class="card-header">Normalized preview (first 20)</div>
+                  <div class="card-body p-0">
+                    <div class="excel-wrap">
+                      <table class="table table-sm excel-table mb-0" id="computedPreviewTable">
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                          </tr>
+                        </thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3" id="errorReportWrap" style="display:none;">
+                  <div class="card border-warning">
+                    <div class="card-header bg-warning-subtle">Invalid rows report</div>
+                    <div class="card-body">
+                      <div class="small mb-2" id="errorSummary"></div>
+                      <div class="excel-wrap" style="max-height: 220px;">
+                        <table class="table table-sm mb-0" id="errorTable">
+                          <thead>
+                            <tr>
+                              <th>Row</th>
+                              <th>Reason</th>
+                              <th>Raw</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-outline-secondary" id="backTo2">Back</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="step4" class="card mb-3" style="display:none;">
+            <div class="card-header">Step 4: Pick sending number and schedule</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">Sending number (phone channels only)</label>
+                <select class="form-select" id="channelSelect" disabled>
+                  <option value="">Loading...</option>
+                </select>
+                <div class="form-text" id="channelHint"></div>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <label class="form-label">Send</label>
+                  <input type="number" class="form-control" id="batchSize" min="1" value="50" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Every</label>
+                  <input type="number" class="form-control" id="intervalValue" min="1" value="10" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Unit</label>
+                  <select class="form-select" id="intervalUnit">
+                    <option value="minutes">minutes</option>
+                    <option value="hours">hours</option>
+                    <option value="days">days</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="form-label">Starting on (in selected timezone)</label>
+                <input type="datetime-local" class="form-control" id="startAt" />
+                <div class="form-text" id="startAtHint"></div>
+              </div>
+
+              <div class="alert alert-info mt-3 small">
+                Keep this tab open until upload completes. Closing the tab stops remaining batches.
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary" id="backTo3">Back</button>
+                <button class="btn btn-primary" id="startUpload" disabled>Start upload</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="step5" class="card mb-3" style="display:none;">
+            <div class="card-header">Step 5: Upload progress</div>
+            <div class="card-body">
+              <div class="mb-2 small" id="uploadSummary"></div>
+              <div class="excel-wrap" style="max-height: 260px;">
+                <ul class="list-group list-group-flush" id="uploadLog"></ul>
+              </div>
+
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-outline-secondary" id="backTo4">Back</button>
+                <button class="btn btn-outline-danger" id="resetAll">Reset</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.5.0/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

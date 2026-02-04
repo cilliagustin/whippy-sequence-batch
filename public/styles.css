@@ -1,0 +1,60 @@
+.excel-wrap {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  overflow: auto;
+  max-height: 360px;
+  background: #fff;
+}
+
+.excel-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.excel-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f8f9fa;
+  z-index: 2;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.excel-table th,
+.excel-table td {
+  white-space: nowrap;
+  border-right: 1px solid #e9ecef;
+  border-bottom: 1px solid #e9ecef;
+  padding: 0.35rem 0.5rem;
+}
+
+.excel-table tr:hover td {
+  background: #fbfbfd;
+}
+
+.col-clickable {
+  cursor: pointer;
+}
+
+/* Name highlights (pastel red) */
+.hl-name-1 {
+  background: #fde2e4 !important;
+}
+.hl-name-2 {
+  background: #f9c7d0 !important;
+}
+
+/* Phone highlights (pastel blue) */
+.hl-phone-1 {
+  background: #dbeafe !important;
+}
+.hl-phone-2 {
+  background: #bfdbfe !important;
+}
+
+.excel-table thead th.hl-name-1,
+.excel-table thead th.hl-name-2,
+.excel-table thead th.hl-phone-1,
+.excel-table thead th.hl-phone-2 {
+  outline: 2px solid rgba(0, 0, 0, 0.06);
+}
